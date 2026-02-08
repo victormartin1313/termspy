@@ -4,7 +4,7 @@
 #
 
 app = 'pagewatch-978b5f'
-primary_region = 'ord'
+primary_region = 'iad'
 
 [build]
 

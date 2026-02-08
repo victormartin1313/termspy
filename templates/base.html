@@ -4,6 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}PageWatch{% endblock %} — Website Change Monitor</title>
+    <meta name="description" content="Monitor any website for changes. Get email alerts when prices drop, competitors update, or content changes. Free to start.">
+    <meta property="og:title" content="PageWatch — Know when any website changes">
+    <meta property="og:description" content="Monitor web pages and get email alerts when content changes. Track prices, competitors, job postings, and more.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://pagewatch-978b5f.fly.dev/">
+    <meta name="twitter:card" content="summary">
+    <link rel="canonical" href="https://pagewatch-978b5f.fly.dev/">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
@@ -19,6 +26,7 @@
             <div class="flex items-center gap-4">
                 {% if user %}
                     <a href="/dashboard" class="text-gray-600 hover:text-gray-900 text-sm">Dashboard</a>
+                    <a href="/referrals" class="text-gray-600 hover:text-gray-900 text-sm">Refer Friends</a>
                     {% if user.plan == "free" %}
                         <a href="/billing/checkout" class="text-indigo-600 hover:text-indigo-800 text-sm font-medium">Upgrade to Pro</a>
                     {% else %}
@@ -41,5 +49,46 @@
     <footer class="border-t border-gray-200 mt-20 py-8 text-center text-gray-400 text-sm">
         PageWatch — Know when websites change.
     </footer>
+
+    {% if not user %}
+    <!-- Email capture popup — shows after 30 seconds for non-logged-in visitors -->
+    <div id="email-popup" style="display:none" class="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full relative">
+            <button onclick="document.getElementById('email-popup').style.display='none'; localStorage.setItem('pw_dismissed','1')"
+                    class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-xl">&times;</button>
+            <h3 class="text-xl font-bold text-gray-900 mb-2">Get notified when websites change</h3>
+            <p class="text-gray-500 text-sm mb-6">Join PageWatch — monitor any website and get email alerts when content updates. Free to start.</p>
+            <form id="capture-form" class="flex gap-2">
+                <input type="email" id="capture-email" placeholder="you@example.com" required
+                       class="flex-1 px-4 py-3 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none">
+                <button type="submit" class="bg-indigo-600 text-white px-5 py-3 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition whitespace-nowrap">
+                    Get Started
+                </button>
+            </form>
+            <p id="capture-msg" class="text-green-600 text-sm mt-3" style="display:none"></p>
+        </div>
+    </div>
+    <script>
+    setTimeout(function() {
+        if (!localStorage.getItem('pw_dismissed')) {
+            document.getElementById('email-popup').style.display = 'flex';
+        }
+    }, 30000);
+    document.getElementById('capture-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        var email = document.getElementById('capture-email').value;
+        fetch('/api/capture-email', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({email: email, source: 'popup'})
+        }).then(function() {
+            document.getElementById('capture-msg').textContent = 'Thanks! Redirecting to sign up...';
+            document.getElementById('capture-msg').style.display = 'block';
+            localStorage.setItem('pw_dismissed', '1');
+            setTimeout(function() { window.location.href = '/register'; }, 1500);
+        });
+    });
+    </script>
+    {% endif %}
 </body>
 </html>

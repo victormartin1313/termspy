@@ -24,6 +24,9 @@ class User(Base):
     stripe_subscription_id = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
     is_active = Column(Boolean, default=True)
+    referral_code = Column(String(20), unique=True, nullable=True)
+    referred_by = Column(Integer, nullable=True)
+    referral_credits = Column(Integer, default=0)  # free months earned
 
     monitors = relationship("Monitor", back_populates="user", cascade="all, delete-orphan")
 
@@ -70,6 +73,15 @@ class Snapshot(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     monitor = relationship("Monitor", back_populates="snapshots")
+
+
+class EmailCapture(Base):
+    __tablename__ = "email_captures"
+
+    id = Column(Integer, primary_key=True, index=True)
+    email = Column(String(255), unique=True, nullable=False)
+    source = Column(String(50), default="popup")  # popup, blog, landing
+    created_at = Column(DateTime, default=datetime.utcnow)
 
 
 def init_db():
