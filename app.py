@@ -68,6 +68,11 @@ def is_valid_url(url: str) -> bool:
 
 # ── Public pages ──────────────────────────────────────────────
 
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
+
+
 @app.get("/", response_class=HTMLResponse)
 async def landing(request: Request):
     db = next(get_db())
