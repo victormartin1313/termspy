@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PageWatch — Website Change Monitoring SaaS"""
+"""TermSpy — Terms of Service Change Monitor"""
 import uvicorn
 
 if __name__ == "__main__":

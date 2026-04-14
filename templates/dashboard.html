@@ -6,15 +6,15 @@
     <!-- Header -->
     <div class="flex items-center justify-between mb-8">
         <div>
-            <h1 class="text-2xl font-bold text-gray-900">Your Monitors</h1>
+            <h1 class="text-2xl font-bold text-gray-900">Your Watched Documents</h1>
             <p class="text-gray-500 text-sm mt-1">
-                {{ monitors|length }} / {{ user.monitor_limit }} monitors used
+                {{ monitors|length }} / {{ user.monitor_limit }} documents tracked
                 {% if user.plan == "free" %}
-                    · <a href="/billing/checkout" class="text-indigo-600 hover:text-indigo-800">Upgrade for more</a>
+                    · <a href="/billing/checkout" class="text-amber-600 hover:text-amber-800">Upgrade for more</a>
                 {% endif %}
             </p>
         </div>
-        <span class="text-xs font-medium px-2 py-1 rounded-full {% if user.plan == 'pro' %}bg-indigo-100 text-indigo-700{% else %}bg-gray-100 text-gray-600{% endif %}">
+        <span class="text-xs font-medium px-2 py-1 rounded-full {% if user.plan == 'pro' %}bg-amber-100 text-amber-700{% else %}bg-gray-100 text-gray-600{% endif %}">
             {{ user.plan|upper }}
         </span>
     </div>
@@ -23,33 +23,39 @@
     {% set error = request.query_params.get('error') %}
     {% set success = request.query_params.get('success') %}
     {% if error %}
-    <div class="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm">{{ error }}</div>
+    <div class="bg-red-50 text-red-700 px-4 py-3 rounded-lg mb-6 text-sm flex items-center gap-2">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        {{ error }}
+    </div>
     {% endif %}
     {% if success %}
-    <div class="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm">{{ success }}</div>
+    <div class="bg-green-50 text-green-700 px-4 py-3 rounded-lg mb-6 text-sm flex items-center gap-2">
+        <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+        {{ success }}
+    </div>
     {% endif %}
 
     <!-- Add Monitor Form -->
     <div class="card p-6 mb-8">
-        <h2 class="text-lg font-semibold mb-4">Add a new monitor</h2>
-        <form method="POST" action="/monitors/add" class="space-y-4">
+        <h2 class="text-lg font-semibold mb-4">Watch a new document</h2>
+        <form method="POST" action="/monitors/add" class="space-y-4" id="add-monitor-form">
             <div class="grid md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-1">URL to monitor</label>
-                    <input type="url" name="url" required placeholder="https://example.com/pricing"
-                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">URL to watch</label>
+                    <input type="url" name="url" required placeholder="https://example.com/terms-of-service"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm">
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Name</label>
-                    <input type="text" name="name" required placeholder="Competitor pricing page"
-                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm">
+                    <input type="text" name="name" required placeholder="Google Terms of Service"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm">
                 </div>
             </div>
             <div class="grid md:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">Check frequency</label>
                     <select name="check_interval"
-                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-sm bg-white">
+                            class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none text-sm bg-white">
                         <option value="daily">Daily</option>
                         <option value="hourly" {% if user.plan == 'free' %}disabled{% endif %}>
                             Hourly {% if user.plan == 'free' %}(Pro only){% endif %}
@@ -58,15 +64,32 @@
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-1">CSS selector (optional)</label>
-                    <input type="text" name="css_selector" placeholder=".price, #content, main"
-                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none text-sm">
+                    <input type="text" name="css_selector" placeholder="#terms-content, .legal-text, main"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm">
                 </div>
             </div>
-            <button type="submit"
-                    class="bg-indigo-600 text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition">
-                Add Monitor
+            <button type="submit" id="watch-btn"
+                    class="bg-slate-800 text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-slate-900 transition">
+                Start Watching
             </button>
         </form>
+    </div>
+
+    <!-- Popular TOS Quick-Add -->
+    <div class="card p-4 mb-8 bg-amber-50 border border-amber-100">
+        <p class="text-sm text-amber-800 font-medium mb-2">Popular documents to watch:</p>
+        <div class="flex flex-wrap gap-2">
+            <button onclick="document.querySelector('[name=url]').value='https://policies.google.com/terms'; document.querySelector('[name=name]').value='Google TOS'"
+                    class="text-xs bg-white border border-amber-200 text-amber-700 px-3 py-1 rounded-full hover:bg-amber-100 transition cursor-pointer">Google TOS</button>
+            <button onclick="document.querySelector('[name=url]').value='https://www.apple.com/legal/internet-services/itunes/us/terms.html'; document.querySelector('[name=name]').value='Apple TOS'"
+                    class="text-xs bg-white border border-amber-200 text-amber-700 px-3 py-1 rounded-full hover:bg-amber-100 transition cursor-pointer">Apple TOS</button>
+            <button onclick="document.querySelector('[name=url]').value='https://twitter.com/en/tos'; document.querySelector('[name=name]').value='X/Twitter TOS'"
+                    class="text-xs bg-white border border-amber-200 text-amber-700 px-3 py-1 rounded-full hover:bg-amber-100 transition cursor-pointer">X/Twitter TOS</button>
+            <button onclick="document.querySelector('[name=url]').value='https://openai.com/policies/terms-of-use'; document.querySelector('[name=name]').value='OpenAI TOS'"
+                    class="text-xs bg-white border border-amber-200 text-amber-700 px-3 py-1 rounded-full hover:bg-amber-100 transition cursor-pointer">OpenAI TOS</button>
+            <button onclick="document.querySelector('[name=url]').value='https://www.meta.com/legal/privacy-policy/'; document.querySelector('[name=name]').value='Meta Privacy Policy'"
+                    class="text-xs bg-white border border-amber-200 text-amber-700 px-3 py-1 rounded-full hover:bg-amber-100 transition cursor-pointer">Meta Privacy</button>
+        </div>
     </div>
 
     <!-- Monitor List -->
@@ -79,15 +102,15 @@
             <div class="flex-1 min-w-0">
                 <div class="flex items-center gap-3 mb-1">
                     <span class="w-2 h-2 rounded-full {% if m.is_active %}bg-green-500{% else %}bg-gray-300{% endif %}"></span>
-                    <a href="/monitors/{{ m.id }}/history" class="font-semibold text-gray-900 hover:text-indigo-600 truncate">
+                    <a href="/monitors/{{ m.id }}/history" class="font-semibold text-gray-900 hover:text-amber-600 truncate">
                         {{ m.name }}
                     </a>
                     <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{{ m.check_interval }}</span>
                     {% if item.change_count > 0 %}
-                    <span class="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-700">{{ item.change_count }} changes</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700">{{ item.change_count }} changes detected</span>
                     {% endif %}
                 </div>
-                <p class="text-sm text-gray-400 truncate pl-5">{{ m.url }}</p>
+                <p class="text-sm text-gray-400 truncate pl-5" title="{{ m.url }}">{{ m.url }}</p>
                 {% if snap %}
                 <p class="text-xs text-gray-400 pl-5 mt-1">
                     Last checked: {{ snap.created_at.strftime('%b %d, %H:%M UTC') }}
@@ -100,7 +123,7 @@
             <div class="flex items-center gap-2 ml-4">
                 <form method="POST" action="/monitors/{{ m.id }}/check">
                     <button type="submit" title="Check now"
-                            class="text-gray-400 hover:text-indigo-600 p-2 rounded-lg hover:bg-indigo-50 transition text-sm">
+                            class="text-gray-400 hover:text-amber-600 p-2 rounded-lg hover:bg-amber-50 transition text-sm">
                         Check
                     </button>
                 </form>
@@ -111,7 +134,7 @@
                     </button>
                 </form>
                 <form method="POST" action="/monitors/{{ m.id }}/delete"
-                      onsubmit="return confirm('Delete this monitor?')">
+                      onsubmit="return confirm('Stop watching this document?')">
                     <button type="submit" title="Delete"
                             class="text-gray-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition text-sm">
                         Delete
@@ -122,10 +145,142 @@
         {% endfor %}
     </div>
     {% else %}
-    <div class="text-center py-16 text-gray-400">
-        <p class="text-lg mb-2">No monitors yet</p>
-        <p class="text-sm">Add a URL above to start monitoring.</p>
+    <div class="text-center py-16">
+        <div class="text-5xl mb-4">🔍</div>
+        <p class="text-lg font-semibold text-gray-700 mb-2">You're not watching anything yet</p>
+        <p class="text-sm text-gray-400 mb-4">Pick a popular document above or paste any URL to get started.</p>
+        <p class="text-2xl text-amber-400 animate-bounce">↑</p>
     </div>
     {% endif %}
+
+    <!-- ── Contract Tracker Section ── -->
+    <div id="contracts" class="mt-16 pt-10 border-t border-gray-200">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-900">Your Contracts</h2>
+                <p class="text-gray-500 text-sm mt-1">Send contracts to clients and track their proposed edits.</p>
+            </div>
+            {% if user.plan != "pro" %}
+            <a href="/billing/checkout" class="text-xs font-medium px-3 py-1.5 rounded-full bg-amber-100 text-amber-700 hover:bg-amber-200 transition">
+                Pro feature — Upgrade
+            </a>
+            {% endif %}
+        </div>
+
+        {% if user.plan == "pro" %}
+        <!-- Add Contract Form -->
+        <div class="card p-6 mb-8">
+            <h3 class="text-lg font-semibold mb-4">Track a new contract</h3>
+            <form method="POST" action="/contracts/add" class="space-y-4" id="add-contract-form">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Contract name</label>
+                        <input type="text" name="name" required placeholder="Smith NDA v2"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Client name</label>
+                        <input type="text" name="client_name" placeholder="John Smith"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Client email (optional)</label>
+                    <input type="email" name="client_email" placeholder="john@example.com"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Contract text</label>
+                    <textarea name="content" rows="8" required placeholder="Paste your contract text here..."
+                              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm font-mono leading-relaxed"></textarea>
+                </div>
+                <button type="submit" id="contract-btn"
+                        class="bg-slate-800 text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-slate-900 transition">
+                    Create Contract
+                </button>
+            </form>
+        </div>
+
+        <!-- Contract List -->
+        {% if contracts %}
+        <div class="space-y-4">
+            {% for item in contracts %}
+            {% set c = item.contract %}
+            <div class="card p-5 flex items-center justify-between">
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-3 mb-1">
+                        <span class="w-2 h-2 rounded-full {% if c.is_active %}bg-green-500{% else %}bg-gray-300{% endif %}"></span>
+                        <a href="/contracts/{{ c.id }}/history" class="font-semibold text-gray-900 hover:text-amber-600 truncate">
+                            {{ c.name }}
+                        </a>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">{{ item.version_count }} version{{ 's' if item.version_count != 1 }}</span>
+                    </div>
+                    {% if c.client_name %}
+                    <p class="text-sm text-gray-400 pl-5">Client: {{ c.client_name }}</p>
+                    {% endif %}
+                    <p class="text-xs text-gray-400 pl-5 mt-1">
+                        Share link:
+                        <span class="font-mono text-gray-500">{{ item.share_url }}</span>
+                        <button onclick="navigator.clipboard.writeText('{{ item.share_url }}'); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy', 2000)"
+                                class="text-amber-600 hover:text-amber-800 ml-1 cursor-pointer">Copy</button>
+                    </p>
+                    {% if item.latest_version %}
+                    <p class="text-xs text-gray-400 pl-5 mt-1">
+                        Last activity: {{ item.latest_version.created_at.strftime('%b %d, %H:%M UTC') }}
+                        by {{ item.latest_version.author }}
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="flex items-center gap-2 ml-4">
+                    <a href="/contracts/{{ c.id }}/history"
+                       class="text-gray-400 hover:text-amber-600 p-2 rounded-lg hover:bg-amber-50 transition text-sm">
+                        History
+                    </a>
+                    <form method="POST" action="/contracts/{{ c.id }}/delete"
+                          onsubmit="return confirm('Delete this contract and all its versions?')">
+                        <button type="submit" title="Delete"
+                                class="text-gray-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition text-sm">
+                            Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-10 text-gray-400">
+            <p class="text-sm">No contracts yet. Create one above and share the link with your client.</p>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Upsell for free users -->
+        <div class="card p-8 text-center border border-amber-100 bg-amber-50/50">
+            <p class="text-lg font-semibold text-gray-700 mb-2">Contract Tracking is a Pro feature</p>
+            <p class="text-sm text-gray-500 mb-4">Paste a contract, share a link with your client, and get emailed the exact diff of their proposed edits. Up to 50 contracts.</p>
+            <a href="/billing/checkout" class="inline-block bg-amber-500 text-slate-900 px-6 py-2 rounded-lg text-sm font-semibold hover:bg-amber-400 transition">
+                Upgrade to Pro — $9/mo
+            </a>
+        </div>
+        {% endif %}
+    </div>
 </div>
+
+<script>
+document.getElementById('add-monitor-form').addEventListener('submit', function() {
+    var btn = document.getElementById('watch-btn');
+    btn.disabled = true;
+    btn.textContent = 'Watching...';
+    btn.classList.add('opacity-75', 'cursor-not-allowed');
+});
+var contractForm = document.getElementById('add-contract-form');
+if (contractForm) {
+    contractForm.addEventListener('submit', function() {
+        var btn = document.getElementById('contract-btn');
+        btn.disabled = true;
+        btn.textContent = 'Creating...';
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+    });
+}
+</script>
 {% endblock %}

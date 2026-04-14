@@ -1,8 +1,8 @@
 #!/bin/bash
-# PageWatch — Quick Setup
+# TermSpy — Quick Setup
 set -e
 
-echo "Setting up PageWatch..."
+echo "Setting up TermSpy..."
 
 cd "$(dirname "$0")"
 
@@ -24,6 +24,6 @@ fi
 
 echo ""
 echo "Setup complete! Run the app with:"
-echo "  cd ~/pagewatch && source venv/bin/activate && python run.py"
+echo "  cd ~/termspy && source venv/bin/activate && python run.py"
 echo ""
 echo "Then open http://localhost:8000"

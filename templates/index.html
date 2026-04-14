@@ -1,82 +1,161 @@
 {% extends "base.html" %}
-{% block title %}PageWatch — Know When Websites Change{% endblock %}
+{% block title %}TermSpy — Know When the Fine Print Changes{% endblock %}
 
 {% block content %}
 <!-- Hero -->
 <section class="gradient-bg text-white py-24">
     <div class="max-w-4xl mx-auto text-center px-4">
-        <h1 class="text-5xl font-bold mb-6">Know when any website changes.</h1>
-        <p class="text-xl text-indigo-100 mb-10 max-w-2xl mx-auto">
-            Monitor prices, job postings, competitor pages, stock availability — anything.
-            Get instant alerts when content changes.
+        <p class="text-amber-400 font-semibold text-sm uppercase tracking-widest mb-4">The fine print watchdog</p>
+        <h1 class="text-5xl font-bold mb-6">Know when the fine print<br>changes.</h1>
+        <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+            Monitor Terms of Service, Privacy Policies, and legal documents for silent changes.
+            Get an email with the exact diff — every word, tracked.
         </p>
-        <div class="flex gap-4 justify-center">
-            <a href="/register" class="bg-white text-indigo-700 px-8 py-3 rounded-lg font-semibold hover:bg-indigo-50 transition">
-                Start Free — 3 Monitors
+        <div class="flex gap-4 justify-center flex-wrap">
+            <a href="/register" class="bg-amber-500 text-slate-900 px-8 py-3 rounded-lg font-semibold hover:bg-amber-400 transition">
+                Start Watching — Free
             </a>
-            <a href="#pricing" class="border border-white/30 text-white px-8 py-3 rounded-lg font-semibold hover:bg-white/10 transition">
-                View Pricing
+            <a href="#how" class="border border-white/30 text-white px-8 py-3 rounded-lg font-semibold hover:bg-white/10 transition">
+                How It Works
             </a>
+        </div>
+        <p class="text-gray-400 text-sm mt-6">Free to start. No credit card required.</p>
+    </div>
+</section>
+
+<!-- Problem -->
+<section class="max-w-4xl mx-auto py-20 px-4 text-center">
+    <h2 class="text-3xl font-bold text-gray-900 mb-4">They're changing the rules. You're not being told.</h2>
+    <p class="text-gray-500 text-lg max-w-2xl mx-auto mb-12">
+        Companies quietly update their Terms of Service and Privacy Policies all the time.
+        New data sharing, removed refund rights, changed arbitration clauses — buried in pages of legal text you'll never re-read.
+    </p>
+    <div class="grid md:grid-cols-3 gap-8">
+        <div class="card p-6 border border-red-100">
+            <div class="text-3xl mb-3">&#128274;</div>
+            <h3 class="font-semibold mb-2 text-gray-900">Privacy erosion</h3>
+            <p class="text-gray-500 text-sm">Companies expand data collection rights without telling you.</p>
+        </div>
+        <div class="card p-6 border border-red-100">
+            <div class="text-3xl mb-3">&#128176;</div>
+            <h3 class="font-semibold mb-2 text-gray-900">Hidden fee changes</h3>
+            <p class="text-gray-500 text-sm">Refund policies, cancellation terms, and fees change quietly.</p>
+        </div>
+        <div class="card p-6 border border-red-100">
+            <div class="text-3xl mb-3">&#9878;&#65039;</div>
+            <h3 class="font-semibold mb-2 text-gray-900">Legal shifts</h3>
+            <p class="text-gray-500 text-sm">Arbitration clauses, liability limits, and user rights get removed.</p>
         </div>
     </div>
 </section>
 
 <!-- How it works -->
-<section class="max-w-5xl mx-auto py-20 px-4">
-    <h2 class="text-3xl font-bold text-center mb-16 text-gray-900">How it works</h2>
-    <div class="grid md:grid-cols-3 gap-10">
-        <div class="text-center">
-            <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-5">
-                <span class="text-2xl text-indigo-600 font-bold">1</span>
+<section id="how" class="bg-white py-20">
+    <div class="max-w-5xl mx-auto px-4">
+        <h2 class="text-3xl font-bold text-center mb-16 text-gray-900">How TermSpy works</h2>
+        <div class="grid md:grid-cols-3 gap-10">
+            <div class="text-center">
+                <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <span class="text-2xl text-amber-600 font-bold">1</span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Add a URL to watch</h3>
+                <p class="text-gray-500">Paste the link to any Terms of Service, Privacy Policy, or legal page you want to monitor.</p>
             </div>
-            <h3 class="text-lg font-semibold mb-2">Add a URL</h3>
-            <p class="text-gray-500">Paste any webpage URL you want to monitor. Optionally target a specific section with a CSS selector.</p>
-        </div>
-        <div class="text-center">
-            <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-5">
-                <span class="text-2xl text-indigo-600 font-bold">2</span>
+            <div class="text-center">
+                <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <span class="text-2xl text-amber-600 font-bold">2</span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">We check automatically</h3>
+                <p class="text-gray-500">TermSpy checks the document daily or hourly. We compare every word and detect even small changes.</p>
             </div>
-            <h3 class="text-lg font-semibold mb-2">We check automatically</h3>
-            <p class="text-gray-500">PageWatch checks your pages hourly or daily. We compare content and detect even small changes.</p>
-        </div>
-        <div class="text-center">
-            <div class="w-14 h-14 bg-indigo-100 rounded-full flex items-center justify-center mx-auto mb-5">
-                <span class="text-2xl text-indigo-600 font-bold">3</span>
+            <div class="text-center">
+                <div class="w-14 h-14 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <span class="text-2xl text-amber-600 font-bold">3</span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Get the exact diff</h3>
+                <p class="text-gray-500">Receive an email alert showing exactly what was added, removed, or changed — line by line.</p>
             </div>
-            <h3 class="text-lg font-semibold mb-2">Get notified instantly</h3>
-            <p class="text-gray-500">Receive an email alert with a diff showing exactly what changed. Never miss an important update.</p>
         </div>
     </div>
 </section>
 
-<!-- Use cases -->
+<!-- Contract Tracker (Pro feature highlight) -->
+<section id="contracts" class="py-20">
+    <div class="max-w-5xl mx-auto px-4">
+        <div class="text-center mb-16">
+            <span class="text-xs font-semibold px-3 py-1 rounded-full bg-amber-100 text-amber-700 uppercase tracking-wide">Pro Feature</span>
+            <h2 class="text-3xl font-bold text-gray-900 mt-4 mb-4">Contract Tracker</h2>
+            <p class="text-gray-500 text-lg max-w-2xl mx-auto">
+                Send contracts to clients and get emailed the exact diff of their proposed edits.
+                No account needed on their end.
+            </p>
+        </div>
+        <div class="grid md:grid-cols-4 gap-8">
+            <div class="text-center">
+                <div class="w-14 h-14 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <span class="text-2xl text-amber-400 font-bold">1</span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Paste your contract</h3>
+                <p class="text-gray-500 text-sm">Drop in the full text of any contract, NDA, agreement, or legal document.</p>
+            </div>
+            <div class="text-center">
+                <div class="w-14 h-14 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <span class="text-2xl text-amber-400 font-bold">2</span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Share the link</h3>
+                <p class="text-gray-500 text-sm">Send your client a unique link. No login needed — they just open and edit.</p>
+            </div>
+            <div class="text-center">
+                <div class="w-14 h-14 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <span class="text-2xl text-amber-400 font-bold">3</span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Client proposes edits</h3>
+                <p class="text-gray-500 text-sm">They edit directly and submit. They can add a note explaining their changes.</p>
+            </div>
+            <div class="text-center">
+                <div class="w-14 h-14 bg-slate-800 rounded-full flex items-center justify-center mx-auto mb-5">
+                    <span class="text-2xl text-amber-400 font-bold">4</span>
+                </div>
+                <h3 class="text-lg font-semibold mb-2">Get the diff</h3>
+                <p class="text-gray-500 text-sm">You get an email showing exactly what was added, removed, or changed — line by line.</p>
+            </div>
+        </div>
+        <div class="text-center mt-12">
+            <a href="/register" class="bg-slate-800 text-white px-8 py-3 rounded-lg font-semibold hover:bg-slate-900 transition">
+                Try Contract Tracker — Pro
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Who uses this -->
 <section class="bg-white py-20">
     <div class="max-w-5xl mx-auto px-4">
-        <h2 class="text-3xl font-bold text-center mb-16 text-gray-900">What people monitor</h2>
+        <h2 class="text-3xl font-bold text-center mb-16 text-gray-900">Who uses TermSpy</h2>
         <div class="grid md:grid-cols-2 gap-6">
             <div class="card p-6 border border-gray-100">
-                <h3 class="font-semibold text-lg mb-2">Price Drops</h3>
-                <p class="text-gray-500">Track product pages and get alerted when prices change. Never miss a deal.</p>
+                <h3 class="font-semibold text-lg mb-2">Privacy Advocates</h3>
+                <p class="text-gray-500">Track when Big Tech expands data collection or changes how your information is used.</p>
             </div>
             <div class="card p-6 border border-gray-100">
-                <h3 class="font-semibold text-lg mb-2">Job Postings</h3>
-                <p class="text-gray-500">Monitor company career pages. Be first to know when your dream role opens up.</p>
+                <h3 class="font-semibold text-lg mb-2">Compliance Teams</h3>
+                <p class="text-gray-500">Monitor vendor and partner terms for changes that affect SOC 2, GDPR, or HIPAA obligations.</p>
+            </div>
+            <div class="card p-6 border-2 border-amber-200">
+                <h3 class="font-semibold text-lg mb-2">Lawyers & Legal Teams <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 ml-1">Pro</span></h3>
+                <p class="text-gray-500">Send contracts to clients and get diffs of their edits. Monitor policy changes across platforms. Stop re-reading entire documents.</p>
             </div>
             <div class="card p-6 border border-gray-100">
-                <h3 class="font-semibold text-lg mb-2">Competitor Changes</h3>
-                <p class="text-gray-500">Watch competitor pricing, features, or landing pages. Stay ahead of the market.</p>
+                <h3 class="font-semibold text-lg mb-2">Journalists</h3>
+                <p class="text-gray-500">Catch newsworthy policy changes the moment they happen. Be first to report.</p>
+            </div>
+            <div class="card p-6 border-2 border-amber-200">
+                <h3 class="font-semibold text-lg mb-2">Freelancers & Consultants <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-100 text-amber-700 ml-1">Pro</span></h3>
+                <p class="text-gray-500">Send SOWs and agreements to clients via shareable links. Get a clean diff instead of messy email threads.</p>
             </div>
             <div class="card p-6 border border-gray-100">
-                <h3 class="font-semibold text-lg mb-2">Government & Legal</h3>
-                <p class="text-gray-500">Track regulatory pages, permit status, or policy updates as they happen.</p>
-            </div>
-            <div class="card p-6 border border-gray-100">
-                <h3 class="font-semibold text-lg mb-2">Stock Availability</h3>
-                <p class="text-gray-500">Monitor product pages for restocks. Get notified the moment items are available.</p>
-            </div>
-            <div class="card p-6 border border-gray-100">
-                <h3 class="font-semibold text-lg mb-2">Content Updates</h3>
-                <p class="text-gray-500">Track blogs, docs, or news pages. Know when new content is published.</p>
+                <h3 class="font-semibold text-lg mb-2">SaaS Buyers & Procurement</h3>
+                <p class="text-gray-500">Track vendor terms before renewal. Know if pricing, data handling, or SLAs changed since you last signed.</p>
             </div>
         </div>
     </div>
@@ -86,18 +165,18 @@
 <section id="pricing" class="py-20">
     <div class="max-w-4xl mx-auto px-4">
         <h2 class="text-3xl font-bold text-center mb-4 text-gray-900">Simple pricing</h2>
-        <p class="text-gray-500 text-center mb-16">Start free. Upgrade when you need more.</p>
+        <p class="text-gray-500 text-center mb-16">Start free. Upgrade when you need contracts and more coverage.</p>
 
         <div class="grid md:grid-cols-2 gap-8 max-w-3xl mx-auto">
             <!-- Free -->
             <div class="card p-8 border border-gray-200">
                 <h3 class="text-lg font-semibold mb-2">Free</h3>
                 <div class="text-4xl font-bold mb-1">$0<span class="text-lg text-gray-400 font-normal">/mo</span></div>
-                <p class="text-gray-400 mb-6">Get started</p>
+                <p class="text-gray-400 mb-6">For individuals</p>
                 <ul class="space-y-3 text-gray-600 mb-8">
-                    <li>3 monitors</li>
+                    <li>3 documents monitored</li>
                     <li>Daily checks</li>
-                    <li>Email alerts</li>
+                    <li>Email alerts with diffs</li>
                     <li>Change history</li>
                 </ul>
                 <a href="/register" class="block text-center border border-gray-300 text-gray-700 px-6 py-3 rounded-lg hover:bg-gray-50 transition">
@@ -106,23 +185,26 @@
             </div>
 
             <!-- Pro -->
-            <div class="card p-8 border-2 border-indigo-500 relative">
-                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-indigo-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
+            <div class="card p-8 border-2 border-amber-500 relative">
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-500 text-slate-900 text-xs font-semibold px-3 py-1 rounded-full">
                     MOST POPULAR
                 </div>
                 <h3 class="text-lg font-semibold mb-2">Pro</h3>
                 <div class="text-4xl font-bold mb-1">$9<span class="text-lg text-gray-400 font-normal">/mo</span></div>
-                <p class="text-gray-400 mb-6">For power users</p>
+                <p class="text-gray-400 mb-6">For teams & professionals</p>
                 <ul class="space-y-3 text-gray-600 mb-8">
-                    <li><strong>50</strong> monitors</li>
+                    <li><strong>50</strong> documents monitored</li>
                     <li><strong>Hourly</strong> checks</li>
-                    <li>Email alerts</li>
-                    <li>Change history</li>
+                    <li>Email alerts with diffs</li>
                     <li>CSS selector targeting</li>
-                    <li>Priority support</li>
+                    <li class="pt-2 border-t border-gray-100 font-semibold text-gray-800">Contract Tracker:</li>
+                    <li>Shareable client links</li>
+                    <li>Client edit diffs emailed instantly</li>
+                    <li>Version history per contract</li>
+                    <li>Up to 50 contracts</li>
                 </ul>
-                <a href="/billing/checkout" class="block text-center bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition font-semibold">
-                    Upgrade to Pro
+                <a href="/register" class="block text-center bg-amber-500 text-slate-900 px-6 py-3 rounded-lg hover:bg-amber-400 transition font-semibold">
+                    Get Started
                 </a>
             </div>
         </div>

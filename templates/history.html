@@ -4,7 +4,7 @@
 {% block content %}
 <div class="max-w-5xl mx-auto py-10 px-4">
     <!-- Back link -->
-    <a href="/dashboard" class="text-indigo-600 hover:text-indigo-800 text-sm mb-4 inline-block">&larr; Back to Dashboard</a>
+    <a href="/dashboard" class="text-amber-600 hover:text-amber-800 text-sm mb-4 inline-block">&larr; Back to Dashboard</a>
 
     <div class="flex items-start justify-between mb-8">
         <div>
@@ -41,8 +41,8 @@
 
             {% if snap.diff %}
             <details class="mt-3">
-                <summary class="text-sm text-indigo-600 cursor-pointer hover:text-indigo-800">View diff</summary>
-                <pre class="mt-2 bg-gray-50 p-4 rounded-lg text-xs overflow-x-auto max-h-80 overflow-y-auto font-mono">{{ snap.diff }}</pre>
+                <summary class="text-sm text-amber-600 cursor-pointer hover:text-amber-800">View diff</summary>
+                <pre class="diff-block mt-2 bg-gray-50 p-4 rounded-lg text-xs overflow-x-auto max-h-80 overflow-y-auto font-mono">{{ snap.diff }}</pre>
             </details>
             {% endif %}
         </div>
@@ -55,4 +55,22 @@
     </div>
     {% endif %}
 </div>
+
+<style>
+    .diff-add { color: #16a34a; background: #f0fdf4; }
+    .diff-remove { color: #dc2626; background: #fef2f2; }
+</style>
+<script>
+document.querySelectorAll('.diff-block').forEach(function(pre) {
+    var lines = pre.textContent.split('\n');
+    pre.textContent = '';
+    lines.forEach(function(line, i) {
+        var span = document.createElement('span');
+        span.textContent = line + (i < lines.length - 1 ? '\n' : '');
+        if (line.startsWith('+')) span.className = 'diff-add';
+        else if (line.startsWith('-')) span.className = 'diff-remove';
+        pre.appendChild(span);
+    });
+});
+</script>
 {% endblock %}

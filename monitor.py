@@ -13,7 +13,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 
 from database import SessionLocal, Monitor, Snapshot, User
 
-logger = logging.getLogger("pagewatch.monitor")
+logger = logging.getLogger("termspy.monitor")
 
 scheduler = BackgroundScheduler()
 
@@ -21,7 +21,7 @@ scheduler = BackgroundScheduler()
 def fetch_page_content(url: str, css_selector: str = None) -> str:
     """Fetch a URL and return its text content."""
     headers = {
-        "User-Agent": "Mozilla/5.0 (compatible; PageWatch/1.0; +https://pagewatch.app)"
+        "User-Agent": "Mozilla/5.0 (compatible; TermSpy/1.0; +https://termspy.com)"
     }
     try:
         with httpx.Client(timeout=30, follow_redirects=True) as client:
@@ -69,35 +69,35 @@ def send_alert_email(to_email: str, monitor_name: str, url: str, diff_text: str)
         return
 
     msg = MIMEMultipart("alternative")
-    msg["Subject"] = f"PageWatch: Change detected on '{monitor_name}'"
+    msg["Subject"] = f"TermSpy: Terms changed on '{monitor_name}'"
     msg["From"] = from_email
     msg["To"] = to_email
 
     # Truncate diff for email
     diff_preview = diff_text[:2000] if diff_text else "Content changed (no diff available)"
 
-    text_body = f"""Change detected!
+    text_body = f"""Terms change detected!
 
-Monitor: {monitor_name}
+Document: {monitor_name}
 URL: {url}
 Time: {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}
 
 Changes:
 {diff_preview}
 
-— PageWatch
+— TermSpy
 """
 
     html_body = f"""
 <div style="font-family: -apple-system, sans-serif; max-width: 600px; margin: 0 auto;">
-    <h2 style="color: #6366f1;">Change Detected</h2>
-    <p><strong>Monitor:</strong> {monitor_name}</p>
+    <h2 style="color: #f59e0b;">Terms Change Detected</h2>
+    <p><strong>Document:</strong> {monitor_name}</p>
     <p><strong>URL:</strong> <a href="{url}">{url}</a></p>
     <p><strong>Time:</strong> {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}</p>
     <h3>Changes:</h3>
     <pre style="background: #f3f4f6; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 13px;">{diff_preview}</pre>
     <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
-    <p style="color: #6b7280; font-size: 13px;">— PageWatch</p>
+    <p style="color: #6b7280; font-size: 13px;">— TermSpy</p>
 </div>
 """
 
@@ -112,6 +112,66 @@ Changes:
         logger.info(f"Alert email sent to {to_email} for {monitor_name}")
     except Exception as e:
         logger.error(f"Failed to send email to {to_email}: {e}")
+
+
+def send_contract_alert_email(to_email: str, contract_name: str, client_name: str,
+                              diff_text: str, app_url: str, contract_id: int):
+    """Send email alert when a client proposes contract changes."""
+    smtp_host = os.getenv("SMTP_HOST", "")
+    smtp_port = int(os.getenv("SMTP_PORT", "587"))
+    smtp_user = os.getenv("SMTP_USER", "")
+    smtp_pass = os.getenv("SMTP_PASS", "")
+    from_email = os.getenv("FROM_EMAIL", smtp_user)
+
+    if not all([smtp_host, smtp_user, smtp_pass]):
+        logger.warning(f"SMTP not configured — skipping contract alert for {contract_name}")
+        return
+
+    client_display = client_name or "Your client"
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = f"TermSpy: {client_display} proposed changes to '{contract_name}'"
+    msg["From"] = from_email
+    msg["To"] = to_email
+
+    diff_preview = diff_text[:2000] if diff_text else "Content changed (no diff available)"
+    history_url = f"{app_url}/contracts/{contract_id}/history"
+
+    text_body = f"""Contract edit proposed!
+
+{client_display} has proposed changes to "{contract_name}".
+
+Changes:
+{diff_preview}
+
+Review the full history: {history_url}
+
+— TermSpy
+"""
+
+    html_body = f"""
+<div style="font-family: -apple-system, sans-serif; max-width: 600px; margin: 0 auto;">
+    <h2 style="color: #f59e0b;">Contract Edit Proposed</h2>
+    <p><strong>{client_display}</strong> has proposed changes to <strong>"{contract_name}"</strong>.</p>
+    <p><strong>Time:</strong> {datetime.utcnow().strftime('%Y-%m-%d %H:%M UTC')}</p>
+    <h3>Changes:</h3>
+    <pre style="background: #f3f4f6; padding: 16px; border-radius: 8px; overflow-x: auto; font-size: 13px;">{diff_preview}</pre>
+    <p style="margin-top: 16px;"><a href="{history_url}" style="color: #f59e0b; font-weight: 600;">View full history &rarr;</a></p>
+    <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 24px 0;">
+    <p style="color: #6b7280; font-size: 13px;">— TermSpy</p>
+</div>
+"""
+
+    msg.attach(MIMEText(text_body, "plain"))
+    msg.attach(MIMEText(html_body, "html"))
+
+    try:
+        with smtplib.SMTP(smtp_host, smtp_port) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_pass)
+            server.sendmail(from_email, to_email, msg.as_string())
+        logger.info(f"Contract alert sent to {to_email} for {contract_name}")
+    except Exception as e:
+        logger.error(f"Failed to send contract alert to {to_email}: {e}")
 
 
 def check_monitor(monitor_id: int):

@@ -12,7 +12,7 @@
             <input type="text" value="{{ referral_link }}" id="ref-link" readonly
                    class="flex-1 px-4 py-3 bg-gray-50 border border-gray-300 rounded-lg text-sm font-mono">
             <button onclick="navigator.clipboard.writeText(document.getElementById('ref-link').value); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy', 2000)"
-                    class="bg-indigo-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-indigo-700 transition text-sm">
+                    class="bg-slate-800 text-white px-6 py-3 rounded-lg font-semibold hover:bg-slate-900 transition text-sm">
                 Copy
             </button>
         </div>
@@ -20,7 +20,7 @@
 
     <div class="grid grid-cols-2 gap-6 mb-8">
         <div class="card p-6 text-center">
-            <div class="text-3xl font-bold text-indigo-600">{{ referral_count }}</div>
+            <div class="text-3xl font-bold text-amber-500">{{ referral_count }}</div>
             <div class="text-gray-500 text-sm mt-1">Friends referred</div>
         </div>
         <div class="card p-6 text-center">
@@ -32,7 +32,7 @@
     <div class="card p-8">
         <h2 class="text-lg font-semibold mb-4">Share on social media</h2>
         <div class="flex gap-3">
-            <a href="https://twitter.com/intent/tweet?text=I%20use%20PageWatch%20to%20monitor%20websites%20for%20changes.%20Try%20it%20free%3A&url={{ referral_link }}"
+            <a href="https://twitter.com/intent/tweet?text=I%20use%20TermSpy%20to%20monitor%20Terms%20of%20Service%20%26%20Privacy%20Policies%20for%20changes.%20Try%20it%20free%3A&url={{ referral_link }}"
                target="_blank"
                class="bg-gray-900 text-white px-5 py-2 rounded-lg text-sm hover:bg-gray-700 transition">
                 Share on X
@@ -42,7 +42,7 @@
                class="bg-blue-700 text-white px-5 py-2 rounded-lg text-sm hover:bg-blue-800 transition">
                 Share on LinkedIn
             </a>
-            <a href="mailto:?subject=Check%20out%20PageWatch&body=I%20use%20PageWatch%20to%20monitor%20websites%20for%20changes.%20Try%20it%20free%3A%20{{ referral_link }}"
+            <a href="mailto:?subject=Check%20out%20TermSpy&body=I%20use%20TermSpy%20to%20track%20when%20companies%20change%20their%20Terms%20of%20Service.%20Try%20it%20free%3A%20{{ referral_link }}"
                class="bg-gray-600 text-white px-5 py-2 rounded-lg text-sm hover:bg-gray-700 transition">
                 Send Email
             </a>

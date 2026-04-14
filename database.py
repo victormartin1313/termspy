@@ -5,7 +5,7 @@ from datetime import datetime
 from sqlalchemy import create_engine, Column, Integer, String, Text, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import declarative_base, sessionmaker, relationship
 
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///pagewatch.db")
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///termspy.db")
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine)
@@ -73,6 +73,38 @@ class Snapshot(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     monitor = relationship("Monitor", back_populates="snapshots")
+
+
+class Contract(Base):
+    __tablename__ = "contracts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    name = Column(String(255), nullable=False)
+    client_name = Column(String(255), nullable=True)
+    client_email = Column(String(255), nullable=True)
+    share_token = Column(String(32), unique=True, nullable=False)
+    is_active = Column(Boolean, default=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    user = relationship("User")
+    versions = relationship("ContractVersion", back_populates="contract", cascade="all, delete-orphan",
+                            order_by="desc(ContractVersion.created_at)")
+
+
+class ContractVersion(Base):
+    __tablename__ = "contract_versions"
+
+    id = Column(Integer, primary_key=True, index=True)
+    contract_id = Column(Integer, ForeignKey("contracts.id"), nullable=False)
+    content = Column(Text, nullable=False)
+    content_hash = Column(String(64), nullable=False)
+    diff = Column(Text, nullable=True)
+    author = Column(String(20), default="lawyer")  # "lawyer" or "client"
+    note = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    contract = relationship("Contract", back_populates="versions")
 
 
 class EmailCapture(Base):

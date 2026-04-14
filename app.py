@@ -14,13 +14,13 @@ from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy.orm import Session
 
-from database import init_db, get_db, User, Monitor, Snapshot, EmailCapture
-from monitor import start_scheduler, stop_scheduler, check_monitor
+from database import init_db, get_db, User, Monitor, Snapshot, EmailCapture, Contract, ContractVersion
+from monitor import start_scheduler, stop_scheduler, check_monitor, compute_diff, compute_hash, send_contract_alert_email
 
 load_dotenv()
 
 logging.basicConfig(level=logging.INFO)
-logger = logging.getLogger("pagewatch")
+logger = logging.getLogger("termspy")
 
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY", "")
 STRIPE_PRICE_ID = os.getenv("STRIPE_PRICE_ID", "")
@@ -36,7 +36,7 @@ async def lifespan(app: FastAPI):
     stop_scheduler()
 
 
-app = FastAPI(title="PageWatch", lifespan=lifespan)
+app = FastAPI(title="TermSpy", lifespan=lifespan)
 app.add_middleware(SessionMiddleware, secret_key=os.getenv("SECRET_KEY", secrets.token_hex(32)))
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
@@ -82,14 +82,14 @@ async def google_verify():
 async def sitemap():
     urls = [
         "", "/login", "/register",
-        "/blog/website-change-monitor",
-        "/blog/price-drop-alerts",
-        "/blog/monitor-competitor-website",
+        "/blog/track-tos-changes",
+        "/blog/privacy-policy-monitor",
+        "/blog/vendor-compliance-tracking",
     ]
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n'
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     for url in urls:
-        xml += f'  <url><loc>https://pagewatch-978b5f.fly.dev{url}</loc></url>\n'
+        xml += f'  <url><loc>https://termspy.fly.dev{url}</loc></url>\n'
     xml += '</urlset>'
     return Response(content=xml, media_type="application/xml")
 
@@ -97,7 +97,7 @@ async def sitemap():
 @app.get("/robots.txt")
 async def robots():
     return Response(
-        content="User-agent: *\nAllow: /\nSitemap: https://pagewatch-978b5f.fly.dev/sitemap.xml\n",
+        content="User-agent: *\nAllow: /\nSitemap: https://termspy.fly.dev/sitemap.xml\n",
         media_type="text/plain",
     )
 
@@ -108,86 +108,89 @@ async def blog_post(slug: str, request: Request):
     user = get_current_user(request, db)
     db.close()
     posts = {
-        "website-change-monitor": {
-            "title": "How to Monitor Any Website for Changes in 2026",
-            "description": "Track changes on any webpage automatically. Get email alerts when prices drop, content updates, or competitors change their sites.",
+        "track-tos-changes": {
+            "title": "How to Track Terms of Service Changes Automatically in 2026",
+            "description": "Monitor Terms of Service and legal documents for changes. Get instant alerts when companies update their terms without telling you.",
             "content": """
-            <p>Keeping track of website changes manually is tedious and unreliable. Whether you're watching competitor pricing, waiting for a product restock, or tracking regulatory updates, you need an automated solution.</p>
+            <p>Every app and service you use has a Terms of Service agreement. Most people accept it once and never look at it again. But companies update these terms regularly — often without any notification.</p>
 
-            <h2>Why Monitor Websites?</h2>
-            <p>Businesses and individuals monitor websites for many reasons:</p>
+            <h2>Why TOS Changes Matter</h2>
+            <p>When a company changes its Terms of Service, it can have real consequences:</p>
             <ul>
-                <li><strong>Price tracking</strong> — Get notified when product prices drop on Amazon, Best Buy, or any retailer</li>
-                <li><strong>Competitor intelligence</strong> — Know when competitors update their pricing, features, or messaging</li>
-                <li><strong>Job hunting</strong> — Be first to see new job postings on company career pages</li>
-                <li><strong>Regulatory compliance</strong> — Track government websites for policy or regulation changes</li>
-                <li><strong>Stock availability</strong> — Get alerts when sold-out products come back in stock</li>
+                <li><strong>Data usage</strong> — Companies can expand how they collect, share, or sell your data</li>
+                <li><strong>Arbitration clauses</strong> — Your right to sue can be quietly removed</li>
+                <li><strong>Price changes</strong> — Subscription terms, refund policies, and fees can shift</li>
+                <li><strong>Content rights</strong> — Platforms can claim broader rights over your content</li>
+                <li><strong>Service limitations</strong> — Features you rely on can be removed or restricted</li>
             </ul>
 
-            <h2>How PageWatch Works</h2>
-            <p>PageWatch makes website monitoring simple:</p>
+            <h2>How TermSpy Works</h2>
+            <p>TermSpy automates the entire monitoring process:</p>
             <ol>
-                <li>Add any URL you want to monitor</li>
+                <li>Add the URL of any Terms of Service or Privacy Policy page</li>
                 <li>Choose how often to check — daily or hourly</li>
                 <li>Optionally target a specific section with a CSS selector</li>
-                <li>Get email alerts with a diff showing exactly what changed</li>
+                <li>Get email alerts with a line-by-line diff showing exactly what changed</li>
             </ol>
-            <p>No code required. Set it up in 30 seconds.</p>
+            <p>No legal expertise required. If a word changes, you'll know.</p>
 
-            <h2>Get Started Free</h2>
-            <p>PageWatch offers a free tier with 3 monitors and daily checks. Upgrade to Pro for 50 monitors and hourly checks at just $9/month.</p>
+            <h2>Start Watching for Free</h2>
+            <p>TermSpy offers a free tier — monitor 3 documents with daily checks. Upgrade to Pro for 50 documents and hourly checks at just $9/month.</p>
             """,
         },
-        "price-drop-alerts": {
-            "title": "How to Get Price Drop Alerts for Any Product Online",
-            "description": "Never miss a sale again. Set up automatic price drop notifications for any product on any website.",
+        "privacy-policy-monitor": {
+            "title": "Why You Should Monitor Privacy Policies (And How To Do It)",
+            "description": "Companies change privacy policies more often than you think. Learn how to automatically track privacy policy changes.",
             "content": """
-            <p>Missing a price drop on a product you've been eyeing is frustrating. Price tracking tools solve this by monitoring product pages and alerting you when the price changes.</p>
+            <p>Privacy policies are living documents. Major tech companies update theirs multiple times per year. Each update can introduce new data collection practices, sharing arrangements, or tracking methods.</p>
 
-            <h2>How Price Drop Alerts Work</h2>
-            <p>Price monitoring tools periodically check product pages and compare the current content to the previous version. When a change is detected — like a price decrease — you get notified instantly via email.</p>
-
-            <h2>Setting Up Price Alerts with PageWatch</h2>
-            <ol>
-                <li>Copy the URL of the product page you want to track</li>
-                <li>Paste it into PageWatch and give it a name like "AirPods Pro Price"</li>
-                <li>Optionally add a CSS selector like <code>.price</code> to focus only on the price element</li>
-                <li>Choose hourly checks (Pro plan) for time-sensitive deals</li>
-            </ol>
-            <p>When the price changes, you'll get an email showing the exact difference.</p>
-
-            <h2>Works on Any Website</h2>
-            <p>Unlike browser extensions limited to Amazon, PageWatch works on <strong>any website</strong> — retailers, travel sites, marketplace listings, and more.</p>
-
-            <h2>Start Tracking Prices</h2>
-            <p>Sign up free at PageWatch and start monitoring up to 3 products. Upgrade to Pro for 50 monitors with hourly checks.</p>
-            """,
-        },
-        "monitor-competitor-website": {
-            "title": "How to Monitor Competitor Websites for Changes",
-            "description": "Track competitor pricing, features, and content changes automatically. Stay ahead with real-time alerts.",
-            "content": """
-            <p>In competitive markets, knowing what your competitors are doing is essential. Manually checking their websites daily is not scalable. Automated monitoring tools solve this.</p>
-
-            <h2>What to Monitor on Competitor Sites</h2>
+            <h2>How Often Do Privacy Policies Change?</h2>
+            <p>Research shows that major tech companies update their privacy policies 2-4 times per year on average. Some changes are cosmetic, but others fundamentally alter how your data is handled:</p>
             <ul>
-                <li><strong>Pricing pages</strong> — Know immediately when competitors raise or lower prices</li>
-                <li><strong>Feature pages</strong> — Track when new features are announced</li>
-                <li><strong>Landing pages</strong> — See messaging and positioning changes</li>
-                <li><strong>Blog/news</strong> — Stay on top of their content strategy</li>
-                <li><strong>Job postings</strong> — Hiring patterns reveal strategic direction</li>
+                <li><strong>Meta/Facebook</strong> — Regularly expands data sharing with advertisers</li>
+                <li><strong>Google</strong> — Frequently updates how data flows between its services</li>
+                <li><strong>OpenAI</strong> — Has changed its data training policies multiple times</li>
+                <li><strong>Amazon</strong> — Updates Alexa and Ring privacy terms regularly</li>
             </ul>
 
-            <h2>Setting Up Competitor Monitoring</h2>
+            <h2>Who Needs to Monitor Privacy Policies?</h2>
+            <ul>
+                <li><strong>Compliance teams</strong> — GDPR, CCPA, and HIPAA require knowing your vendors' data practices</li>
+                <li><strong>Privacy advocates</strong> — Hold companies accountable for expanding data collection</li>
+                <li><strong>Journalists</strong> — Break stories about sneaky policy changes</li>
+                <li><strong>Parents</strong> — Track changes to apps your children use</li>
+                <li><strong>Legal teams</strong> — Stay ahead of liability and contract changes</li>
+            </ul>
+
+            <h2>Automate It With TermSpy</h2>
+            <p>Instead of manually re-reading privacy policies, let TermSpy do it. Add any privacy policy URL and get an email diff whenever something changes. It's like version control for legal documents.</p>
+            """,
+        },
+        "vendor-compliance-tracking": {
+            "title": "How to Track Vendor Terms for Compliance (SOC 2, GDPR, HIPAA)",
+            "description": "If your business uses SaaS tools, you need to know when their terms change. Here's how to automate vendor compliance tracking.",
+            "content": """
+            <p>If your company is SOC 2 certified, GDPR-compliant, or handles healthcare data under HIPAA, you have a responsibility to monitor your vendors' terms and data practices.</p>
+
+            <h2>Why Vendor Terms Matter for Compliance</h2>
+            <p>Regulatory frameworks require you to understand how your data processors handle data. When a vendor changes their terms, it can affect your compliance posture:</p>
+            <ul>
+                <li><strong>GDPR Article 28</strong> — Requires data processing agreements to be up-to-date</li>
+                <li><strong>SOC 2 vendor management</strong> — Annual vendor reviews may miss mid-year changes</li>
+                <li><strong>HIPAA BAAs</strong> — Business Associate Agreements need to reflect current practices</li>
+                <li><strong>CCPA/CPRA</strong> — Service provider terms must align with consumer rights obligations</li>
+            </ul>
+
+            <h2>Setting Up Vendor Monitoring With TermSpy</h2>
             <ol>
-                <li>Identify 3-5 key competitor pages to watch</li>
-                <li>Add each URL to PageWatch</li>
-                <li>Use CSS selectors to target specific sections (e.g., <code>.pricing-table</code>)</li>
-                <li>Set hourly checks to catch changes fast</li>
+                <li>List the SaaS vendors your business depends on</li>
+                <li>Find their Terms of Service and Privacy Policy URLs</li>
+                <li>Add each URL to TermSpy</li>
+                <li>Set daily checks to catch changes quickly</li>
             </ol>
 
-            <h2>Why PageWatch for Competitor Monitoring</h2>
-            <p>PageWatch checks pages automatically, compares content, and emails you a diff when something changes. No manual checking needed. Monitor up to 50 competitor pages with Pro.</p>
+            <h2>Why TermSpy for Compliance Teams</h2>
+            <p>TermSpy checks documents automatically, compares every word, and emails you a line-by-line diff when something changes. No manual review needed. Monitor up to 50 vendor documents with Pro at $9/month — far cheaper than a compliance gap.</p>
             """,
         },
     }
@@ -297,10 +300,29 @@ async def dashboard(request: Request, db: Session = Depends(get_db)):
             "change_count": recent_changes,
         })
 
+    # Get contracts
+    contracts = db.query(Contract).filter(Contract.user_id == user.id).order_by(Contract.created_at.desc()).all()
+    contract_data = []
+    for c in contracts:
+        version_count = db.query(ContractVersion).filter(ContractVersion.contract_id == c.id).count()
+        latest_version = (
+            db.query(ContractVersion)
+            .filter(ContractVersion.contract_id == c.id)
+            .order_by(ContractVersion.created_at.desc())
+            .first()
+        )
+        contract_data.append({
+            "contract": c,
+            "version_count": version_count,
+            "latest_version": latest_version,
+            "share_url": f"{APP_URL}/c/{c.share_token}",
+        })
+
     return templates.TemplateResponse("dashboard.html", {
         "request": request,
         "user": user,
         "monitors": monitor_data,
+        "contracts": contract_data,
     })
 
 
@@ -320,7 +342,7 @@ async def add_monitor(request: Request, url: str = Form(...), name: str = Form(.
     # Check plan limits
     monitor_count = db.query(Monitor).filter(Monitor.user_id == user.id).count()
     if monitor_count >= user.monitor_limit:
-        return RedirectResponse("/dashboard?error=Monitor+limit+reached.+Upgrade+to+Pro!", status_code=303)
+        return RedirectResponse("/dashboard?error=Document+limit+reached.+Upgrade+to+Pro!", status_code=303)
 
     # Free users can't use hourly
     if check_interval == "hourly" and user.plan == "free":
@@ -405,8 +427,6 @@ async def monitor_history(monitor_id: int, request: Request, db: Session = Depen
         "snapshots": snapshots,
     })
 
-
-# ── Stripe Billing ────────────────────────────────────────────
 
 # ── Referrals ─────────────────────────────────────────────────
 
@@ -525,3 +545,227 @@ async def billing_portal(request: Request, db: Session = Depends(get_db)):
     except Exception as e:
         logger.error(f"Stripe portal error: {e}")
         return RedirectResponse("/dashboard", status_code=303)
+
+
+# ── Contract Tracker ──────────────────────────────────────────
+
+@app.get("/contracts", response_class=HTMLResponse)
+async def contracts_page(request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+    return RedirectResponse("/dashboard", status_code=303)
+
+
+@app.post("/contracts/add")
+async def add_contract(request: Request, name: str = Form(...), client_name: str = Form(""),
+                       client_email: str = Form(""), content: str = Form(...),
+                       db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    # Contracts require Pro
+    if user.plan != "pro":
+        return RedirectResponse("/dashboard?error=Contract+tracking+requires+Pro.+Upgrade+to+unlock!", status_code=303)
+
+    # Limit contracts to 50 for Pro users
+    contract_count = db.query(Contract).filter(Contract.user_id == user.id).count()
+    if contract_count >= 50:
+        return RedirectResponse("/dashboard?error=Contract+limit+reached", status_code=303)
+
+    contract = Contract(
+        user_id=user.id,
+        name=name.strip(),
+        client_name=client_name.strip() or None,
+        client_email=client_email.strip() or None,
+        share_token=secrets.token_urlsafe(16),
+    )
+    db.add(contract)
+    db.flush()
+
+    content_text = content.strip()
+    version = ContractVersion(
+        contract_id=contract.id,
+        content=content_text[:200_000],
+        content_hash=compute_hash(content_text),
+        author="lawyer",
+    )
+    db.add(version)
+    db.commit()
+
+    return RedirectResponse("/dashboard", status_code=303)
+
+
+@app.get("/contracts/{contract_id}/history", response_class=HTMLResponse)
+async def contract_history(contract_id: int, request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    contract = db.query(Contract).filter(Contract.id == contract_id, Contract.user_id == user.id).first()
+    if not contract:
+        return RedirectResponse("/dashboard", status_code=303)
+
+    versions = (
+        db.query(ContractVersion)
+        .filter(ContractVersion.contract_id == contract.id)
+        .order_by(ContractVersion.created_at.desc())
+        .limit(50)
+        .all()
+    )
+
+    share_url = f"{APP_URL}/c/{contract.share_token}"
+
+    return templates.TemplateResponse("contract_history.html", {
+        "request": request,
+        "user": user,
+        "contract": contract,
+        "versions": versions,
+        "share_url": share_url,
+    })
+
+
+@app.post("/contracts/{contract_id}/update")
+async def update_contract(contract_id: int, request: Request, content: str = Form(...),
+                          note: str = Form(""), db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    contract = db.query(Contract).filter(Contract.id == contract_id, Contract.user_id == user.id).first()
+    if not contract:
+        return RedirectResponse("/dashboard", status_code=303)
+
+    content_text = content.strip()
+    content_hash = compute_hash(content_text)
+
+    # Get previous version for diff
+    prev = (
+        db.query(ContractVersion)
+        .filter(ContractVersion.contract_id == contract.id)
+        .order_by(ContractVersion.created_at.desc())
+        .first()
+    )
+
+    diff_text = ""
+    if prev and prev.content_hash != content_hash:
+        diff_text = compute_diff(prev.content, content_text)
+
+    version = ContractVersion(
+        contract_id=contract.id,
+        content=content_text[:200_000],
+        content_hash=content_hash,
+        diff=diff_text,
+        author="lawyer",
+        note=note.strip() or None,
+    )
+    db.add(version)
+    db.commit()
+
+    return RedirectResponse(f"/contracts/{contract_id}/history", status_code=303)
+
+
+@app.post("/contracts/{contract_id}/delete")
+async def delete_contract(contract_id: int, request: Request, db: Session = Depends(get_db)):
+    user = get_current_user(request, db)
+    if not user:
+        return RedirectResponse("/login", status_code=303)
+
+    contract = db.query(Contract).filter(Contract.id == contract_id, Contract.user_id == user.id).first()
+    if contract:
+        db.delete(contract)
+        db.commit()
+    return RedirectResponse("/dashboard", status_code=303)
+
+
+@app.get("/c/{share_token}", response_class=HTMLResponse)
+async def contract_share_view(share_token: str, request: Request, db: Session = Depends(get_db)):
+    contract = db.query(Contract).filter(Contract.share_token == share_token, Contract.is_active == True).first()
+    if not contract:
+        return templates.TemplateResponse("contract_share.html", {
+            "request": request,
+            "contract": None,
+            "version": None,
+            "submitted": False,
+        })
+
+    latest = (
+        db.query(ContractVersion)
+        .filter(ContractVersion.contract_id == contract.id)
+        .order_by(ContractVersion.created_at.desc())
+        .first()
+    )
+
+    return templates.TemplateResponse("contract_share.html", {
+        "request": request,
+        "contract": contract,
+        "version": latest,
+        "submitted": False,
+    })
+
+
+@app.post("/c/{share_token}")
+async def contract_share_submit(share_token: str, request: Request, content: str = Form(...),
+                                note: str = Form(""), db: Session = Depends(get_db)):
+    contract = db.query(Contract).filter(Contract.share_token == share_token, Contract.is_active == True).first()
+    if not contract:
+        return templates.TemplateResponse("contract_share.html", {
+            "request": request,
+            "contract": None,
+            "version": None,
+            "submitted": False,
+        })
+
+    content_text = content.strip()
+    content_hash = compute_hash(content_text)
+
+    # Get previous version for diff
+    prev = (
+        db.query(ContractVersion)
+        .filter(ContractVersion.contract_id == contract.id)
+        .order_by(ContractVersion.created_at.desc())
+        .first()
+    )
+
+    diff_text = ""
+    if prev and prev.content_hash != content_hash:
+        diff_text = compute_diff(prev.content, content_text)
+    elif prev and prev.content_hash == content_hash:
+        # No changes — still show success but don't create duplicate version
+        return templates.TemplateResponse("contract_share.html", {
+            "request": request,
+            "contract": contract,
+            "version": prev,
+            "submitted": True,
+        })
+
+    version = ContractVersion(
+        contract_id=contract.id,
+        content=content_text[:200_000],
+        content_hash=content_hash,
+        diff=diff_text,
+        author="client",
+        note=note.strip() or None,
+    )
+    db.add(version)
+    db.commit()
+
+    # Send email alert to the lawyer
+    lawyer = db.query(User).filter(User.id == contract.user_id).first()
+    if lawyer:
+        send_contract_alert_email(
+            to_email=lawyer.email,
+            contract_name=contract.name,
+            client_name=contract.client_name or "Your client",
+            diff_text=diff_text,
+            app_url=APP_URL,
+            contract_id=contract.id,
+        )
+
+    return templates.TemplateResponse("contract_share.html", {
+        "request": request,
+        "contract": contract,
+        "version": version,
+        "submitted": True,
+    })

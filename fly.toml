@@ -1,15 +1,12 @@
-# fly.toml app configuration file generated for pagewatch-978b5f on 2026-02-07T22:49:46-07:00
-#
-# See https://fly.io/docs/reference/configuration/ for information about how to use this file.
-#
+# fly.toml — TermSpy
 
-app = 'pagewatch-978b5f'
+app = 'termspy'
 primary_region = 'iad'
 
 [build]
 
 [[mounts]]
-  source = 'pagewatch_data'
+  source = 'termspy_data'
   destination = '/data'
 
 [http_service]

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ contract.name }} — Contract History{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-10 px-4">
+    <!-- Back link -->
+    <a href="/dashboard" class="text-amber-600 hover:text-amber-800 text-sm mb-4 inline-block">&larr; Back to Dashboard</a>
+
+    <div class="flex items-start justify-between mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">{{ contract.name }}</h1>
+            {% if contract.client_name %}
+            <p class="text-gray-500 text-sm mt-1">Client: {{ contract.client_name }}{% if contract.client_email %} ({{ contract.client_email }}){% endif %}</p>
+            {% endif %}
+        </div>
+        <span class="text-xs px-2 py-1 rounded-full {% if contract.is_active %}bg-green-100 text-green-700{% else %}bg-gray-100 text-gray-500{% endif %}">
+            {% if contract.is_active %}Active{% else %}Inactive{% endif %}
+        </span>
+    </div>
+
+    <!-- Share link -->
+    <div class="card p-4 mb-6 bg-amber-50 border border-amber-100 flex items-center justify-between gap-4">
+        <div class="min-w-0">
+            <p class="text-sm text-amber-800 font-medium mb-1">Share link for your client</p>
+            <p class="text-xs text-amber-700 font-mono truncate" id="share-url">{{ share_url }}</p>
+        </div>
+        <button onclick="navigator.clipboard.writeText(document.getElementById('share-url').textContent); this.textContent='Copied!'; setTimeout(()=>this.textContent='Copy Link', 2000)"
+                class="text-xs bg-white border border-amber-200 text-amber-700 px-3 py-1.5 rounded-lg hover:bg-amber-100 transition whitespace-nowrap cursor-pointer">
+            Copy Link
+        </button>
+    </div>
+
+    <!-- Lawyer update form -->
+    <details class="card p-5 mb-8">
+        <summary class="text-sm font-semibold text-gray-700 cursor-pointer hover:text-amber-600">Submit a new version</summary>
+        <form method="POST" action="/contracts/{{ contract.id }}/update" class="mt-4 space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Updated contract text</label>
+                <textarea name="content" rows="12" required
+                          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm font-mono leading-relaxed">{% if versions %}{{ versions[0].content }}{% endif %}</textarea>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Note (optional)</label>
+                <input type="text" name="note" placeholder="What changed in this version..."
+                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-transparent outline-none text-sm">
+            </div>
+            <button type="submit"
+                    class="bg-slate-800 text-white px-6 py-2 rounded-lg text-sm font-semibold hover:bg-slate-900 transition">
+                Save New Version
+            </button>
+        </form>
+    </details>
+
+    <!-- Version History -->
+    {% if versions %}
+    <h2 class="text-lg font-semibold text-gray-900 mb-4">Version history</h2>
+    <div class="space-y-4">
+        {% for v in versions %}
+        <div class="card p-5 {% if v.diff %}border-l-4 border-amber-400{% endif %}">
+            <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-medium text-gray-700">
+                        {{ v.created_at.strftime('%b %d, %Y at %H:%M UTC') }}
+                    </span>
+                    <span class="text-xs px-2 py-0.5 rounded-full {% if v.author == 'client' %}bg-blue-100 text-blue-700{% else %}bg-gray-100 text-gray-500{% endif %}">
+                        {{ v.author|capitalize }}
+                    </span>
+                    {% if loop.last and not v.diff %}
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">Original</span>
+                    {% endif %}
+                </div>
+                <span class="text-xs text-gray-400 font-mono">{{ v.content_hash[:12] }}</span>
+            </div>
+
+            {% if v.note %}
+            <p class="text-sm text-gray-500 italic mb-2">"{{ v.note }}"</p>
+            {% endif %}
+
+            {% if v.diff %}
+            <details class="mt-3">
+                <summary class="text-sm text-amber-600 cursor-pointer hover:text-amber-800">View diff</summary>
+                <pre class="diff-block mt-2 bg-gray-50 p-4 rounded-lg text-xs overflow-x-auto max-h-80 overflow-y-auto font-mono">{{ v.diff }}</pre>
+            </details>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-16 text-gray-400">
+        <p class="text-lg mb-2">No versions yet</p>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .diff-add { color: #16a34a; background: #f0fdf4; }
+    .diff-remove { color: #dc2626; background: #fef2f2; }
+</style>
+<script>
+document.querySelectorAll('.diff-block').forEach(function(pre) {
+    var lines = pre.textContent.split('\n');
+    pre.textContent = '';
+    lines.forEach(function(line, i) {
+        var span = document.createElement('span');
+        span.textContent = line + (i < lines.length - 1 ? '\n' : '');
+        if (line.startsWith('+')) span.className = 'diff-add';
+        else if (line.startsWith('-')) span.className = 'diff-remove';
+        pre.appendChild(span);
+    });
+});
+</script>
+{% endblock %}

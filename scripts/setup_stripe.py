@@ -27,7 +27,7 @@ print("Creating Stripe product and price...")
 
 # Create product
 product = stripe.Product.create(
-    name="PageWatch Pro",
+    name="TermSpy Pro",
     description="50 monitors, hourly checks, CSS selector targeting, priority support",
 )
 print(f"Product created: {product.id}")

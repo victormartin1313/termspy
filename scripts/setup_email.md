@@ -1,4 +1,4 @@
-# Email Setup for PageWatch
+# Email Setup for TermSpy
 
 ## Option 1: Gmail (Fastest — 2 minutes)
 
